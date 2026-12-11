@@ -1,0 +1,74 @@
+---
+title: "tewasData: the tree maps behind tewas"
+author: "Tsachi Ein-Dor"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{tewasData: the tree maps behind tewas}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+`tewas` tests DNA methylation on a tree: topologically associating domain
+(TAD) > differentially methylated region (DMR) > probe. The table that
+places each probe in its domain and, where a published blood catalog has
+one, in a tier-1 unit is the tree map. Bioconductor software packages are
+capped at 5 MB per file and the maps are larger, so they live here, on
+ExperimentHub, and are fetched on first use, then cached locally.
+
+## What is served
+
+```{r resources}
+library(tewasData)
+tewasData_resources()[, c("name", "genome", "rows")]
+```
+
+`treeB_hm450_hg38` is the map for the 450K array. `treeB_epic_hg38` is the
+map for the EPIC arrays: it holds the 450K map unchanged and adds the probes
+that are on EPIC and not on the 450K. Each resource carries the sha256 of
+the locked table it was converted from:
+
+```{r locks}
+tewasData_resources()[, c("name", "source_sha256")]
+```
+
+Direct retrieval from the Hub (cached after the first download):
+
+```{r hub-mode, eval = FALSE}
+tree <- getTreeBEpic()
+head(tree)
+```
+
+## Columns
+
+`cpg`, `chr` and `pos` (hg38, 1-based) identify the probe; `tad_id`,
+`tad_start` and `tad_end` its domain; `tad_consensus` says whether the
+domain is seen in at least three of six blood-lineage tracks; `dmr1_unit`
+and `dmr1_source` give the tier-1 unit and the catalog it comes from. An
+empty `dmr1_unit` means no catalog unit: tewas then groups the probe from
+the data. Every membership is fixed from published resources and
+chromosomal position before any outcome is read.
+
+## Local mode
+
+Air-gapped machines and analyses that must pin an exact snapshot can serve
+the same files from a local directory. The chunk below demonstrates the
+mechanism with a stand-in file, so it runs anywhere:
+
+```{r local-mode}
+d <- tempfile()
+dir.create(d)
+saveRDS(data.frame(cpg = "cg00000029", chr = "chr16", pos = 53434200L),
+        file.path(d, "treeB_hm450_hg38.rds"))
+old <- options(tewasData.local = d)
+getTreeBHm450()
+options(old)
+```
+
+## How the maps were decided
+
+The decisions behind the EPIC map, each with its reason, are recorded in
+`system.file("extdata", "treeB_epic_hg38.README.md", package = "tewasData")`.
+
+```{r session}
+sessionInfo()
+```
