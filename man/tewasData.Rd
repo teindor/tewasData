@@ -11,8 +11,8 @@ tewasData(name)
 A \code{data.frame} with one row per probe and the columns \code{cpg},
 \code{chr}, \code{pos}, \code{tad_id}, \code{tad_start}, \code{tad_end},
 \code{tad_consensus}, \code{dmr1_unit} and \code{dmr1_source}. An empty
-\code{dmr1_unit} means the probe has no catalog unit. The attributes
-\code{source_sha256} and \code{text_sha256} identify the locked table it
+\code{dmr1_unit} means that the probe is in no cataloged region. The attributes
+\code{source_sha256} and \code{text_sha256} identify the table it
 was converted from.
 }
 \description{

@@ -1,58 +1,112 @@
 ---
-title: "tewasData: the tree maps behind tewas"
+title: "tewasData: the tree maps of the tewas package"
 author: "Tsachi Ein-Dor"
-output: rmarkdown::html_vignette
+date: "`r Sys.Date()`"
+package: tewasData
+output:
+  BiocStyle::html_document:
+    toc: true
+    toc_float: true
 vignette: >
-  %\VignetteIndexEntry{tewasData: the tree maps behind tewas}
+  %\VignetteIndexEntry{tewasData: the tree maps of the tewas package}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
-`tewas` tests DNA methylation on a tree: topologically associating domain
-(TAD) > differentially methylated region (DMR) > probe. The table that
-places each probe in its domain and, where a published blood catalog has
-one, in a tier-1 unit is the tree map. Bioconductor software packages are
-capped at 5 MB per file and the maps are larger, so they live here, on
-ExperimentHub, and are fetched on first use, then cached locally.
+# What the package is for
 
-## What is served
+The package `tewas` scans a DNA methylation array on a tree: domains of the
+genome, regions of neighboring probes inside them, and probes. The tree has to
+be fixed before the outcome of a study is read, so that a domain or a region is
+never drawn around the result it is then tested on. `tewasData` holds the tables
+that fix it. A **tree map** has one row per probe, and says in which domain the
+probe lies and, where a published catalog has one, to which region it belongs.
+
+Most users never call this package: `tewas` fetches the map it needs. Use
+`tewasData` on its own to look up the domain or the region of a probe, or to
+serve the maps on a machine without a connection.
+
+# Installation
+
+```{r install, eval = FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+BiocManager::install("tewasData")
+```
+
+# The two maps
 
 ```{r resources}
 library(tewasData)
 tewasData_resources()[, c("name", "genome", "rows")]
 ```
 
-`treeB_hm450_hg38` is the map for the 450K array. `treeB_epic_hg38` is the
-map for the EPIC arrays: it holds the 450K map unchanged and adds the probes
-that are on EPIC and not on the 450K. Each resource carries the sha256 of
-the locked table it was converted from:
-
-```{r locks}
-tewasData_resources()[, c("name", "source_sha256")]
-```
-
-Direct retrieval from the Hub (cached after the first download):
+`treeB_hm450_hg38` is the map of the 450K array. `treeB_epic_hg38` is the map of
+the EPIC arrays: it holds the 450K map unchanged, and adds the probes that are on
+EPIC and not on the 450K. This map is larger than Bioconductor allows a file in a
+package to be (5 MB), so ExperimentHub serves both. A map is downloaded on first
+use, and cached:
 
 ```{r hub-mode, eval = FALSE}
 tree <- getTreeBEpic()
 head(tree)
 ```
 
-## Columns
+| Column | Meaning |
+|--------------------|----------------------------------------------------------------|
+| `cpg`, `chr`, `pos` | the probe and its position (hg38, 1-based) |
+| `tad_id`, `tad_start`, `tad_end` | its topologically associating domain (TAD) |
+| `tad_consensus` | whether the domain is seen in at least three of six blood-lineage tracks |
+| `dmr1_unit` | the cataloged region of co-methylated probes that holds it; empty when there is none, and `tewas` then groups the probe from the samples at hand |
+| `dmr1_source` | the catalog that the region comes from |
 
-`cpg`, `chr` and `pos` (hg38, 1-based) identify the probe; `tad_id`,
-`tad_start` and `tad_end` its domain; `tad_consensus` says whether the
-domain is seen in at least three of six blood-lineage tracks; `dmr1_unit`
-and `dmr1_source` give the tier-1 unit and the catalog it comes from. An
-empty `dmr1_unit` means no catalog unit: tewas then groups the probe from
-the data. Every membership is fixed from published resources and
-chromosomal position before any outcome is read.
+# How the maps were made
 
-## Local mode
+- **Domains.** The TADs of the lymphoblastoid cell line GM12878 (Rao et al.,
+  2014), as the 3D Genome Browser distributes them for hg38. A probe outside
+  every domain is not in the map.
+- **Regions.** Published catalogs of probes whose methylation rises and falls
+  together in blood: CoMeBack (Gatev et al., 2020) first, then the units of Jajoo
+  et al. (2023). In 87 of the regions the probes lie in more than one domain;
+  `tewas` treats the parts in different domains as separate regions.
+- **The probes that are on EPIC and not on the 450K.** Each is placed in its
+  domain by position. It enters a region in one of two ways: 26,459 probes are in
+  regions that CoMeBack lists for EPIC, and 21,608 join the region of a 450K
+  probe with which Jajoo et al. group them. A probe joins only when that 450K
+  probe lies within 500 bp, because in three independent blood data sets pairs up
+  to this distance rose and fell together as the members of a region do, whereas
+  the sets disagreed for pairs between 500 bp and 1 kb.
+- **Left out.** Four EPIC probes whose design matches two places in the genome
+  (cg01361899, cg16997328, cg18801637 and cg22823189), and the units of Jajoo et
+  al. that hold no 450K probe.
 
-Air-gapped machines and analyses that must pin an exact snapshot can serve
-the same files from a local directory. The chunk below demonstrates the
-mechanism with a stand-in file, so it runs anywhere:
+No outcome was used in any of these steps, and no participant data are in the
+package.
+
+# What to keep in mind
+
+- **The domains come from one cell line.** They group probes; they do not show
+  that the domain exists in your tissue.
+- **The regions come from blood.** In another tissue, a cataloged region may hold
+  together less well.
+- **The names of the resources are fixed.** `treeB` is the project's name for
+  this kind of tree, and `tewas` finds the maps by these names.
+
+# Checking a map
+
+Each map carries the sha256 of the table it was converted from, and `tewas`
+checks it before a scan reads the map:
+
+```{r locks}
+substr(tewasData_resources()$source_sha256, 1, 16)
+```
+
+# Without a connection
+
+A machine without a connection, or an analysis that must keep one exact copy,
+can serve the same files from a directory. The files are archived on Zenodo
+(<https://doi.org/10.5281/zenodo.25093133>). The chunk below shows how, with a
+stand-in of one row:
 
 ```{r local-mode}
 d <- tempfile()
@@ -64,10 +118,29 @@ getTreeBHm450()
 options(old)
 ```
 
-## How the maps were decided
+# Provenance of the code
 
-The decisions behind the EPIC map, each with its reason, are recorded in
-`system.file("extdata", "treeB_epic_hg38.README.md", package = "tewasData")`.
+The choice of the sources, and every rule by which a probe enters a map, are the
+author's. The R code was drafted and edited with the assistance of Claude
+(Anthropic), and was run, tested and checked by the author. The package follows
+the author's package cpgdirectionData.
+
+# References
+
+Gatev, E., Gladish, N., Mostafavi, S., & Kobor, M. S. (2020). CoMeBack: DNA
+methylation array data analysis for co-methylated regions. *Bioinformatics*, 36,
+2675-2683. <https://doi.org/10.1093/bioinformatics/btaa049>
+
+Jajoo, A., Hirschi, O., Schulze, K., Guan, Y., & Hanchard, N. A. (2023). A
+first-generation genome-wide map of correlated DNA methylation demonstrates
+highly coordinated and tissue-independent clustering across regulatory regions
+[Preprint]. *Research Square*. <https://doi.org/10.21203/rs.3.rs-2852818/v1>
+
+Rao, S. S. P., et al. (2014). A 3D map of the human genome at kilobase
+resolution reveals principles of chromatin looping. *Cell*, 159, 1665-1680.
+<https://doi.org/10.1016/j.cell.2014.11.021>
+
+# Session information
 
 ```{r session}
 sessionInfo()

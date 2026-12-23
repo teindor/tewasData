@@ -1,27 +1,28 @@
 Package: tewasData
 Type: Package
 Title: Tree Maps for the tewas Package (ExperimentHub)
-Version: 0.99.0
+Version: 0.99.1
 Authors@R: c(
     person("Tsachi", "Ein-Dor", email = "teindor@runi.ac.il",
-           role = c("aut", "cre", "fnd"),
-           comment = c(ORCID = "0000-0002-3078-7591")))
-Description: ExperimentHub companion to the tewas package. Serves the locked
-    tree maps that tewas tests DNA methylation on (Tree B: topologically
-    associating domain > differentially methylated region > probe; hg38),
-    which are too large to ship inside a Bioconductor software package: the
-    map for the 450K array and the map for the EPIC arrays, which holds the
-    450K map unchanged and adds the probes that are on EPIC and not on the
-    450K. Every membership in a map comes from published resources and from
-    chromosomal position, never from association with an outcome. Each
-    resource is a serialized data.frame retrieved from ExperimentHub on
-    first use and cached locally thereafter, and carries the sha256 of the
-    locked table it was converted from.
+           role = c("aut", "cre"),
+           comment = c(ORCID = "0000-0002-3078-7591")),
+    person("Israel Science Foundation", role = "fnd",
+           comment = "grant 1988/25"))
+Description: ExperimentHub companion to the tewas package. Serves the two tree
+    maps on which tewas tests DNA methylation. A tree map places each probe of
+    an Illumina array in a topologically associating domain and, where a
+    published catalog has one, in a region of co-methylated probes (hg38). One
+    map covers the 450K array; the other covers the EPIC arrays, holds the 450K
+    map unchanged, and adds the probes that are on EPIC and not on the 450K.
+    Every membership comes from published resources and from chromosomal
+    position, never from an association with an outcome. Each map is a
+    data.frame that is retrieved from ExperimentHub on first use and cached
+    locally, and carries the sha256 of the table it was converted from.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.6.0), ExperimentHub
 Imports: AnnotationHub
-Suggests: testthat (>= 3.0.0), knitr, rmarkdown
+Suggests: testthat (>= 3.0.0), knitr, rmarkdown, BiocStyle
 VignetteBuilder: knitr
 biocViews: ExperimentData, ExperimentHub, Homo_sapiens_Data, MicroarrayData,
     MethylationArrayData, Genome

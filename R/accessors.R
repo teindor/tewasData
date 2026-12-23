@@ -9,43 +9,52 @@
 
 # the resource registry: `name` is the stable identifier used by tewasData();
 # `title` is the ExperimentHub title (it embeds the name). `source_sha256`
-# is the sha256 of the locked gzip table the resource was converted from
+# is the sha256 of the gzip table the resource was converted from
 # (gzip -n), `text_sha256` of its text, and `rows` its number of probes.
 .TEWAS_DATA_RESOURCES <- data.frame(
-  name = c(
-    "treeB_hm450_hg38",
-    "treeB_epic_hg38"),
-  title = c(
-    "tewas treeB_hm450_hg38",
-    "tewas treeB_epic_hg38"),
-  description = c(
-    paste("Tree B of tewas for the Illumina 450K array (hg38; the V20 lock):",
-          "449,659 probes, each in one of 2,923 topologically associating",
-          "domains of GM12878 (Rao et al. 2014; 3D Genome Browser call set)",
-          "with a blood-lineage consensus flag; 160,231 probes carry a",
-          "tier-1 co-methylated unit from blood catalogs (53,527 units:",
-          "CoMeBack 87,265 probes, then Jajoo et al. 72,966 probes). Probes",
-          "outside every domain are not in the table. Columns: cpg, chr,",
-          "pos, tad_id, tad_start, tad_end, tad_consensus, dmr1_unit,",
-          "dmr1_source"),
-    paste("Tree B of tewas for the Illumina EPIC arrays (hg38; locked",
-          "2026-12-05): 956,030 probes. The 449,659 rows of",
-          "treeB_hm450_hg38 are in it unchanged; 506,371 probes that are on",
-          "EPIC v2 and not on the 450K are placed in the same domains by",
-          "position. Of these, 26,459 are in 11,785 new units of the",
-          "CoMeBack EPIC-only catalog and 21,608 join the existing unit of",
-          "a 450K probe that the Jajoo et al. blood catalog groups them",
-          "with and that lies within 500 bp; 458,304 carry no catalog unit.",
-          "Same columns as treeB_hm450_hg38")),
-  genome = c("hg38", "hg38"),
-  rows = c(449659L, 956030L),
-  source_sha256 = c(
-    "dc93cab7e410419dbd6c6da2d23808bd4d1c4c78de4683997b1b4b779ea1b68d",
-    "7ceca73124ef6b68745a45f2a0928190364caa4676733ed44c46833bc19becdf"),
-  text_sha256 = c(
-    "3dca633516a5e302b11613e67b6003bd92030cf31edf5d3e754649f0a6b3de65",
-    "0f48161d195e6e58fcea09047ac4add133c963acac0b15ebfc2468c6ff455adb"),
-  stringsAsFactors = FALSE)
+    name = c(
+        "treeB_hm450_hg38",
+        "treeB_epic_hg38"
+    ),
+    title = c(
+        "tewas treeB_hm450_hg38",
+        "tewas treeB_epic_hg38"
+    ),
+    description = c(
+        paste(
+            "Tree map of the tewas package for the Illumina 450K array (hg38):",
+            "449,659 probes, each in one of 2,923 topologically associating",
+            "domains of GM12878 (Rao et al. 2014; 3D Genome Browser call set)",
+            "with a flag for domains seen in other blood-lineage cells.",
+            "160,231 probes are in one of 53,527 regions of co-methylated",
+            "probes from blood catalogs: CoMeBack (87,265 probes), then Jajoo",
+            "et al. (72,966 probes). Probes outside every domain are not in",
+            "the table. Columns: cpg, chr, pos, tad_id, tad_start, tad_end,",
+            "tad_consensus, dmr1_unit, dmr1_source"
+        ),
+        paste(
+            "Tree map of the tewas package for the Illumina EPIC arrays (hg38):",
+            "956,030 probes. The 449,659 rows of treeB_hm450_hg38 are in it",
+            "unchanged; 506,371 probes that are on EPIC v2 and not on the 450K",
+            "are placed in the same domains by position. Of these, 26,459 are",
+            "in 11,785 further regions of the CoMeBack catalog, and 21,608",
+            "join the region of a 450K probe that the Jajoo et al. blood",
+            "catalog groups them with and that lies within 500 bp; 458,304 are",
+            "in no cataloged region. Same columns as treeB_hm450_hg38"
+        )
+    ),
+    genome = c("hg38", "hg38"),
+    rows = c(449659L, 956030L),
+    source_sha256 = c(
+        "dc93cab7e410419dbd6c6da2d23808bd4d1c4c78de4683997b1b4b779ea1b68d",
+        "7ceca73124ef6b68745a45f2a0928190364caa4676733ed44c46833bc19becdf"
+    ),
+    text_sha256 = c(
+        "3dca633516a5e302b11613e67b6003bd92030cf31edf5d3e754649f0a6b3de65",
+        "0f48161d195e6e58fcea09047ac4add133c963acac0b15ebfc2468c6ff455adb"
+    ),
+    stringsAsFactors = FALSE
+)
 
 
 #' The tree maps this package serves
@@ -53,14 +62,14 @@
 #' @return A \code{data.frame} with one row per resource: \code{name} (the
 #'   identifier accepted by \code{\link{tewasData}}), \code{title} (the
 #'   ExperimentHub title), \code{description}, \code{genome}, \code{rows}
-#'   (probes), and the sha256 of the locked table the resource was converted
+#'   (probes), and the sha256 of the table the resource was converted
 #'   from (\code{source_sha256} of the gzip file, \code{text_sha256} of its
 #'   text).
 #' @examples
 #' tewasData_resources()[, c("name", "genome", "rows")]
 #' @export
 tewasData_resources <- function() {
-  .TEWAS_DATA_RESOURCES
+    .TEWAS_DATA_RESOURCES
 }
 
 
@@ -76,9 +85,9 @@ tewasData_resources <- function() {
 #' @return A \code{data.frame} with one row per probe and the columns
 #'   \code{cpg}, \code{chr}, \code{pos}, \code{tad_id}, \code{tad_start},
 #'   \code{tad_end}, \code{tad_consensus}, \code{dmr1_unit} and
-#'   \code{dmr1_source}. An empty \code{dmr1_unit} means the probe has no
-#'   catalog unit. The attributes \code{source_sha256} and
-#'   \code{text_sha256} identify the locked table it was converted from.
+#'   \code{dmr1_source}. An empty \code{dmr1_unit} means that the probe is
+#'   in no cataloged region. The attributes \code{source_sha256} and
+#'   \code{text_sha256} identify the table it was converted from.
 #' @examples
 #' # The default retrieval is ExperimentHub (cached after first use):
 #' #   tree <- tewasData("treeB_epic_hg38")
@@ -93,35 +102,48 @@ tewasData_resources <- function() {
 #' options(old)
 #' @export
 tewasData <- function(name) {
-  stopifnot(is.character(name), length(name) == 1L)
-  reg <- .TEWAS_DATA_RESOURCES
-  if (!name %in% reg$name) {
-    stop("Unknown resource '", name, "'. Available: ",
-         paste(reg$name, collapse = ", "), call. = FALSE)
-  }
-  localdir <- getOption("tewasData.local",
-                        Sys.getenv("TEWASDATA_LOCAL", ""))
-  if (!is.null(localdir) && length(localdir) == 1L && nzchar(localdir)) {
-    f <- file.path(localdir, paste0(name, ".rds"))
-    if (!file.exists(f)) {
-      stop("options(tewasData.local=) is set, but '", f,
-           "' does not exist.", call. = FALSE)
+    stopifnot(is.character(name), length(name) == 1L)
+    reg <- .TEWAS_DATA_RESOURCES
+    if (!name %in% reg$name) {
+        stop(
+            "Unknown resource '",
+            name,
+            "'. Available: ",
+            paste(reg$name, collapse = ", "),
+            call. = FALSE
+        )
     }
-    return(readRDS(f))
-  }
-  eh <- ExperimentHub::ExperimentHub()
-  hub <- AnnotationHub::query(eh, "tewasData")
-  title <- reg$title[match(name, reg$name)]
-  ids <- names(hub)[hub$title == title]
-  if (!length(ids)) {
-    stop("Resource '", name, "' is not listed on ExperimentHub for this ",
-         "Bioconductor version (the Hub was reached and ", length(hub),
-         " tewasData resource(s) are listed). For an offline copy, point ",
-         "options(tewasData.local=) at a directory holding the .rds files.",
-         call. = FALSE)
-  }
-  # several versions of a resource can coexist on the Hub; take the newest
-  eh[[ids[length(ids)]]]
+    localdir <- getOption("tewasData.local", Sys.getenv("TEWASDATA_LOCAL", ""))
+    if (!is.null(localdir) && length(localdir) == 1L && nzchar(localdir)) {
+        f <- file.path(localdir, paste0(name, ".rds"))
+        if (!file.exists(f)) {
+            stop(
+                "options(tewasData.local=) is set, but '",
+                f,
+                "' does not exist.",
+                call. = FALSE
+            )
+        }
+        return(readRDS(f))
+    }
+    eh <- ExperimentHub::ExperimentHub()
+    hub <- AnnotationHub::query(eh, "tewasData")
+    title <- reg$title[match(name, reg$name)]
+    ids <- names(hub)[hub$title == title]
+    if (!length(ids)) {
+        stop(
+            "Resource '",
+            name,
+            "' is not listed on ExperimentHub for this ",
+            "Bioconductor version (the Hub was reached and ",
+            length(hub),
+            " tewasData resource(s) are listed). For an offline copy, point ",
+            "options(tewasData.local=) at a directory holding the .rds files.",
+            call. = FALSE
+        )
+    }
+    # several versions of a resource can coexist on the Hub; take the newest
+    eh[[ids[length(ids)]]]
 }
 
 
